@@ -48,7 +48,6 @@ namespace
         }
     };
 
-    // Custom dynamic array implemented from scratch (no std::vector or std::algorithm).
     class ButtonList
     {
     private:
@@ -257,7 +256,6 @@ namespace
         btn.action = action;
         btn.hovered = false;
 
-        // Outline color matched to the dark teal-cyan background of menu.png.
         btn.highlightBox.setPosition({ left, top });
         btn.highlightBox.setSize({ width, height });
         btn.highlightBox.setFillColor(Color(24, 42, 41, 0));
@@ -307,7 +305,6 @@ int runMenu()
         static_cast<float>(WINDOW_HEIGHT) / static_cast<float>(videoPlayer.height)
     });
 
-    // Load menu.png to display once the intro video finishes.
     Texture menuTexture;
     if (!menuTexture.loadFromFile(MENU_IMAGE_PATH))
         return EXIT_FAILURE;
@@ -322,7 +319,6 @@ int runMenu()
         });
     }
 
-    // Define the three button regions matching menu.png (1920x1080).
     ButtonList buttons;
     buttons.pushBack(createButton(1263.f, 225.f, 554.f, 157.f, MenuAction::CityMap));
     buttons.pushBack(createButton(1263.f, 501.f, 554.f, 176.f, MenuAction::Settings));
