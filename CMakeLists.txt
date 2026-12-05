@@ -13,8 +13,23 @@ FetchContent_Declare(SFML
     SYSTEM)
 FetchContent_MakeAvailable(SFML)
 
-add_executable(main src/main.cpp src/menu.cpp src/Map.cpp)
+add_executable(main
+    src/main.cpp
+    src/menu.cpp
+    src/Map.cpp
+    src/Graph.cpp
+    src/GraphAlgorithms.cpp
+    src/LevelManager.cpp
+    src/Validator.cpp
+    src/ScoreManager.cpp
+    src/Renderer.cpp
+    src/Act1.cpp
+    src/Act2.cpp
+    src/Act3.cpp
+    src/Act4.cpp
+    src/Act5.cpp
+)
 target_compile_features(main PRIVATE cxx_std_17)
-target_link_libraries(main PRIVATE SFML::Graphics mfplat mfreadwrite mfuuid ole32)
+target_link_libraries(main PRIVATE SFML::Graphics SFML::Audio mfplat mfreadwrite mfuuid ole32)
 
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT main)

@@ -5,7 +5,9 @@
 #include <mfreadwrite.h>
 #include <mferror.h>
 
+#include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
+#include "GameCore.hpp"
 
 #include <cstdint>
 #include <cstdlib>
@@ -13,12 +15,16 @@
 using namespace std;
 using namespace sf;
 
-void runMap(RenderWindow& window);
-
 static const wchar_t* MENU_VIDEO_PATH =
     L"C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\menu.mp4";
 static const char* MENU_IMAGE_PATH =
     "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\menu.png";
+static const char* SETTINGS_IMAGE_PATH =
+    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\settings.png";
+static const char* BG_MUSIC_PATH =
+    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\bg.mp3";
+static const char* MENU_FONT_PATH =
+    "C:\\Windows\\Fonts\\segoeui.ttf";
 
 static const unsigned int MENU_WINDOW_WIDTH = 1920u;
 static const unsigned int MENU_WINDOW_HEIGHT = 1080u;
@@ -30,13 +36,11 @@ static const int ACTION_EXIT = 2;
 struct MenuButton
 {
     FloatRect bounds;
-    RectangleShape highlightBox;
     int action;
     bool hovered;
 
     MenuButton()
         : bounds(),
-          highlightBox(Vector2f(0.f, 0.f)),
           action(ACTION_CITY_MAP),
           hovered(false)
     {
@@ -55,9 +59,7 @@ private:
         int newCapacity = (m_capacity == 0) ? 4 : m_capacity * 2;
         MenuButton* next = new MenuButton[newCapacity];
         for (int i = 0; i < m_size; ++i)
-        {
             next[i] = m_data[i];
-        }
         delete[] m_data;
         m_data = next;
         m_capacity = newCapacity;
@@ -65,11 +67,7 @@ private:
 
 public:
     ButtonList() : m_data(nullptr), m_size(0), m_capacity(0) {}
-
-    ~ButtonList()
-    {
-        delete[] m_data;
-    }
+    ~ButtonList() { delete[] m_data; }
 
     ButtonList(const ButtonList&) = delete;
     ButtonList& operator=(const ButtonList&) = delete;
@@ -82,7 +80,6 @@ public:
     }
 
     int size() const { return m_size; }
-
     MenuButton& operator[](int index) { return m_data[index]; }
     const MenuButton& operator[](int index) const { return m_data[index]; }
 };
@@ -250,29 +247,159 @@ static MenuButton createButton(float left, float top, float width, float height,
     btn.bounds = FloatRect({ left, top }, { width, height });
     btn.action = action;
     btn.hovered = false;
-
-    btn.highlightBox.setPosition({ left, top });
-    btn.highlightBox.setSize({ width, height });
-    btn.highlightBox.setFillColor(Color(24, 42, 41, 0));
-    btn.highlightBox.setOutlineColor(Color(48, 86, 83, 210));
-    btn.highlightBox.setOutlineThickness(3.f);
-
     return btn;
 }
 
-static void updateButtonVisuals(ButtonList& buttons, int selectedIndex)
+static void runSettings(
+    RenderWindow& window,
+    const Font& font,
+    ScoreManager& score,
+    Music& bgMusic,
+    bool musicLoaded,
+    bool& musicEnabled,
+    float& musicVolume)
 {
-    const Color idleOutline(48, 86, 83, 210);
-    const Color activeOutline(110, 168, 162, 255);
-    const Color idleFill(24, 42, 41, 0);
-    const Color activeFill(24, 42, 41, 75);
+    Texture settingsTex;
+    if (!settingsTex.loadFromFile(SETTINGS_IMAGE_PATH))
+        return;
 
-    for (int i = 0; i < buttons.size(); ++i)
+    Sprite bg(settingsTex);
+    fitSpriteToWindow(bg, settingsTex);
+
+    const FloatRect backRect({ 36.f, 18.f }, { 110.f, 92.f });
+    const FloatRect musicToggleRect({ 732.f, 290.f }, { 266.f, 88.f });
+    const FloatRect volumeBarRect({ 762.f, 500.f }, { 764.f, 38.f });
+    const FloatRect unlockToggleRect({ 1260.f, 670.f }, { 266.f, 68.f });
+
+    bool draggingVolume = false;
+    Vector2f mousePos(0.f, 0.f);
+
+    auto applyVolumeFromX = [&](float x)
     {
-        const bool isActive = buttons[i].hovered || (i == selectedIndex);
-        buttons[i].highlightBox.setOutlineColor(isActive ? activeOutline : idleOutline);
-        buttons[i].highlightBox.setOutlineThickness(isActive ? 4.f : 2.5f);
-        buttons[i].highlightBox.setFillColor(isActive ? activeFill : idleFill);
+        float t = (x - volumeBarRect.position.x) / volumeBarRect.size.x;
+        if (t < 0.f) t = 0.f;
+        if (t > 1.f) t = 1.f;
+        musicVolume = t * 100.f;
+        if (musicLoaded)
+            bgMusic.setVolume(musicVolume);
+    };
+
+    while (window.isOpen())
+    {
+        while (const auto event = window.pollEvent())
+        {
+            if (event->is<Event::Closed>())
+            {
+                window.close();
+                return;
+            }
+            else if (const auto* mm = event->getIf<Event::MouseMoved>())
+            {
+                mousePos = window.mapPixelToCoords(mm->position);
+                if (draggingVolume)
+                    applyVolumeFromX(mousePos.x);
+            }
+            else if (const auto* mp = event->getIf<Event::MouseButtonPressed>())
+            {
+                if (mp->button == Mouse::Button::Left)
+                {
+                    const Vector2f clickPos = window.mapPixelToCoords(mp->position);
+                    mousePos = clickPos;
+                    if (backRect.contains(clickPos))
+                        return;
+                    else if (musicToggleRect.contains(clickPos))
+                    {
+                        musicEnabled = !musicEnabled;
+                        if (musicLoaded)
+                        {
+                            if (musicEnabled) bgMusic.play();
+                            else bgMusic.pause();
+                        }
+                    }
+                    else if (volumeBarRect.contains(clickPos))
+                    {
+                        draggingVolume = true;
+                        applyVolumeFromX(clickPos.x);
+                    }
+                    else if (unlockToggleRect.contains(clickPos))
+                    {
+                        score.toggleUnlockAll();
+                    }
+                }
+            }
+            else if (const auto* mr = event->getIf<Event::MouseButtonReleased>())
+            {
+                if (mr->button == Mouse::Button::Left)
+                    draggingVolume = false;
+            }
+            else if (const auto* kp = event->getIf<Event::KeyPressed>())
+            {
+                if (kp->code == Keyboard::Key::Escape)
+                    return;
+                else if (kp->code == Keyboard::Key::U)
+                    score.toggleUnlockAll();
+            }
+        }
+
+        window.clear();
+        window.draw(bg);
+
+        drawHoverHighlight(window, backRect, backRect.contains(mousePos), Color(255, 255, 255, 235));
+
+        drawRoundedBox(
+            window,
+            musicToggleRect,
+            8.f,
+            musicEnabled ? Color(35, 185, 165, 85) : Color(165, 55, 85, 70),
+            musicToggleRect.contains(mousePos) ? Color(240, 120, 195, 255) : Color(65, 215, 215, 220),
+            musicToggleRect.contains(mousePos) ? 3.5f : 2.f
+        );
+        Text musTxt(font, musicEnabled ? "ON" : "OFF", 28u);
+        musTxt.setFillColor(Color::White);
+        FloatRect mtb = musTxt.getLocalBounds();
+        musTxt.setOrigin({ mtb.position.x + mtb.size.x * 0.5f, mtb.position.y + mtb.size.y * 0.5f });
+        musTxt.setPosition({ musicToggleRect.position.x + musicToggleRect.size.x * 0.5f, musicToggleRect.position.y + musicToggleRect.size.y * 0.5f });
+        window.draw(musTxt);
+
+        float volRatio = musicVolume / 100.f;
+        FloatRect fillRect({ volumeBarRect.position.x + 2.f, volumeBarRect.position.y + 2.f }, { (volumeBarRect.size.x - 4.f) * volRatio, volumeBarRect.size.y - 4.f });
+        if (fillRect.size.x > 4.f)
+            drawRoundedBox(window, fillRect, 6.f, Color(55, 210, 205, 185), Color(235, 105, 185, 220), 1.5f);
+
+        float thumbX = volumeBarRect.position.x + volumeBarRect.size.x * volRatio;
+        CircleShape thumb(16.f);
+        thumb.setOrigin({ 16.f, 16.f });
+        thumb.setPosition({ thumbX, volumeBarRect.position.y + volumeBarRect.size.y * 0.5f });
+        thumb.setFillColor(Color(240, 120, 195));
+        thumb.setOutlineColor(Color(90, 240, 235));
+        thumb.setOutlineThickness(2.5f);
+        window.draw(thumb);
+
+        char volBuf[16];
+        int vp = 0;
+        appendIntBuf(volBuf, vp, 16, static_cast<int>(musicVolume + 0.5f));
+        appendCharBuf(volBuf, vp, 16, '%');
+        Text volTxt(font, volBuf, 24u);
+        volTxt.setFillColor(Color::White);
+        volTxt.setPosition({ volumeBarRect.position.x + volumeBarRect.size.x + 22.f, volumeBarRect.position.y + 4.f });
+        window.draw(volTxt);
+
+        drawRoundedBox(
+            window,
+            unlockToggleRect,
+            8.f,
+            score.allUnlocked ? Color(45, 200, 130, 85) : Color(185, 70, 95, 70),
+            unlockToggleRect.contains(mousePos) ? Color(240, 120, 195, 255) : Color(65, 215, 215, 220),
+            unlockToggleRect.contains(mousePos) ? 3.5f : 2.f
+        );
+        Text unlTxt(font, score.allUnlocked ? "UNLOCKED" : "LOCKED", 24u);
+        unlTxt.setFillColor(Color::White);
+        FloatRect utb = unlTxt.getLocalBounds();
+        unlTxt.setOrigin({ utb.position.x + utb.size.x * 0.5f, utb.position.y + utb.size.y * 0.5f });
+        unlTxt.setPosition({ unlockToggleRect.position.x + unlockToggleRect.size.x * 0.5f, unlockToggleRect.position.y + unlockToggleRect.size.y * 0.5f });
+        window.draw(unlTxt);
+
+        window.display();
     }
 }
 
@@ -284,6 +411,10 @@ int runMenu()
         Style::Default
     );
     window.setVerticalSyncEnabled(true);
+
+    Font uiFont;
+    if (!uiFont.openFromFile(MENU_FONT_PATH))
+        return EXIT_FAILURE;
 
     VideoPlayer videoPlayer;
     if (!videoPlayer.open(MENU_VIDEO_PATH))
@@ -304,14 +435,21 @@ int runMenu()
         return EXIT_FAILURE;
 
     Sprite menuSprite(menuTexture);
-    const Vector2u texSize = menuTexture.getSize();
-    if (texSize.x > 0 && texSize.y > 0)
+    fitSpriteToWindow(menuSprite, menuTexture);
+
+    Music bgMusic;
+    bool musicLoaded = bgMusic.openFromFile(BG_MUSIC_PATH);
+    bool musicEnabled = true;
+    float musicVolume = 60.f;
+    if (musicLoaded)
     {
-        menuSprite.setScale({
-            static_cast<float>(MENU_WINDOW_WIDTH) / static_cast<float>(texSize.x),
-            static_cast<float>(MENU_WINDOW_HEIGHT) / static_cast<float>(texSize.y)
-        });
+        bgMusic.setLooping(true);
+        bgMusic.setVolume(musicVolume);
+        bgMusic.play();
     }
+
+    ScoreManager score;
+    score.init();
 
     ButtonList buttons;
     buttons.pushBack(createButton(1263.f, 225.f, 554.f, 157.f, ACTION_CITY_MAP));
@@ -319,8 +457,6 @@ int runMenu()
     buttons.pushBack(createButton(1262.f, 817.f, 555.f, 175.f, ACTION_EXIT));
 
     int selectedIndex = 0;
-    updateButtonVisuals(buttons, selectedIndex);
-
     bool showingImage = false;
     Clock playbackClock;
     videoPlayer.readNextFrame(videoTexture);
@@ -344,7 +480,6 @@ int runMenu()
                         if (buttons[i].hovered)
                             selectedIndex = i;
                     }
-                    updateButtonVisuals(buttons, selectedIndex);
                 }
                 else if (const auto* mousePressed = event->getIf<Event::MouseButtonPressed>())
                 {
@@ -357,7 +492,12 @@ int runMenu()
                             {
                                 if (buttons[i].action == ACTION_CITY_MAP)
                                 {
-                                    runMap(window);
+                                    runMap(window, score);
+                                    break;
+                                }
+                                else if (buttons[i].action == ACTION_SETTINGS)
+                                {
+                                    runSettings(window, uiFont, score, bgMusic, musicLoaded, musicEnabled, musicVolume);
                                     break;
                                 }
                                 else if (buttons[i].action == ACTION_EXIT)
@@ -374,18 +514,18 @@ int runMenu()
                     if (keyPressed->code == Keyboard::Key::Up)
                     {
                         selectedIndex = (selectedIndex - 1 + count) % count;
-                        updateButtonVisuals(buttons, selectedIndex);
                     }
                     else if (keyPressed->code == Keyboard::Key::Down)
                     {
                         selectedIndex = (selectedIndex + 1) % count;
-                        updateButtonVisuals(buttons, selectedIndex);
                     }
                     else if (keyPressed->code == Keyboard::Key::Enter)
                     {
                         const int chosen = buttons[selectedIndex].action;
                         if (chosen == ACTION_CITY_MAP)
-                            runMap(window);
+                            runMap(window, score);
+                        else if (chosen == ACTION_SETTINGS)
+                            runSettings(window, uiFont, score, bgMusic, musicLoaded, musicEnabled, musicVolume);
                         else if (chosen == ACTION_EXIT)
                             window.close();
                     }
@@ -416,8 +556,22 @@ int runMenu()
         else
         {
             window.draw(menuSprite);
+            const Color idleOutline(48, 86, 83, 210);
+            const Color activeOutline(110, 168, 162, 255);
+            const Color idleFill(24, 42, 41, 0);
+            const Color activeFill(24, 42, 41, 75);
             for (int i = 0; i < buttons.size(); ++i)
-                window.draw(buttons[i].highlightBox);
+            {
+                const bool isActive = buttons[i].hovered || (i == selectedIndex);
+                drawRoundedBox(
+                    window,
+                    buttons[i].bounds,
+                    14.f,
+                    isActive ? activeFill : idleFill,
+                    isActive ? activeOutline : idleOutline,
+                    isActive ? 4.f : 2.5f
+                );
+            }
         }
         window.display();
     }
