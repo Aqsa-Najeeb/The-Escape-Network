@@ -1,117 +1,98 @@
-# CMake SFML Project Template
+# Vault Heist: The Escape Network
 
-This repository template should allow for a fast and hassle-free kick start of your next SFML project using CMake.
-Thanks to [GitHub's nature of templates](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template), you can fork this repository without inheriting its Git history.
+An interactive graph-algorithms game prototype built with **C++17** and **SFML 3.1.0** . All core data structures (`IntArray`, `IntQueue`, `IntStack`, `MinHeap`, `UnionFind`, `Graph`)
 
-The template starts out very basic, but might receive additional features over time:
+## Features
 
-- Basic CMake script to build your project and link SFML on any operating system
-- Basic [GitHub Actions](https://github.com/features/actions) script for all major platforms
+- **5 Acts / 10 Interactive Missions**:
+  - **Act 1**: Map the City (Adjacency List, Matrix, Edge List) & Scout the Districts (BFS, DFS, Connected Components, Undirected Cycle Detection)
 
-## Quick start
+  <img src="src/assets/act1.png">
 
-### Command line
+  - **Act 2**: Fastest Escape (Dijkstra with binary `MinHeap`) & Toll Trap (Bellman–Ford with negative edges & negative-cycle detection)
 
-1. Install [Git](https://git-scm.com/downloads) and [CMake](https://cmake.org/download/). Use your system's package manager if available.
-2. Follow [GitHub's instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) for how to use their project template feature to create your own project. If you don't want to use GitHub, see the section below.
-3. Clone your new GitHub repo and open the repo in your text editor of choice.
-4. Open [CMakeLists.txt](CMakeLists.txt). Rename the project and the target name of the executable to whatever name you want. Make sure to change all occurrences.
-5. If you want to add or remove any .cpp files, change the source files listed in the `add_executable` call in CMakeLists.txt to match the source files your project requires. If you plan on keeping the default main.cpp file then no changes are required.
-6. If your code uses the Audio or Network modules then add `SFML::Audio` or `SFML::Network` to the `target_link_libraries` call alongside the existing `SFML::Graphics` library that is being linked.
-7. If you use Linux, install SFML's dependencies using your system package manager. On Ubuntu and other Debian-based distributions you can use the following commands:
-   ```
-   sudo apt update
-   sudo apt install \
-       libxrandr-dev \
-       libxcursor-dev \
-       libxi-dev \
-       libudev-dev \
-       libfreetype-dev \
-       libflac-dev \
-       libvorbis-dev \
-       libgl1-mesa-dev \
-       libegl1-mesa-dev \
-       libfreetype-dev \
-       libharfbuzz-dev \
-       libmbedtls-dev \
-       libssh2-1-dev
-   ```
-8. Configure and build your project. Most popular IDEs support CMake projects with very little effort on your part.
+  <img src="src/assets/act2.png">
+  
+  - **Act 3**: Build the Tunnel (Kruskal + Union-Find) & Power the District (Prim with binary `MinHeap`)
 
-   - [VS Code](https://code.visualstudio.com) via the [CMake extension](https://code.visualstudio.com/docs/cpp/cmake-linux)
-   - [Visual Studio](https://docs.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio?view=msvc-170)
-   - [CLion](https://www.jetbrains.com/clion/features/cmake-support.html)
-   - [Qt Creator](https://doc.qt.io/qtcreator/creator-project-cmake.html)
+  <img src="src/assets/act3.png">
 
-   Using CMake from the command line is straightforward as well.
-   Be sure to run these commands in the root directory of the project you just created.
+  - **Act 4**: Schedule the Heist (Kahn's Topological Sort) & Crew Assignment (Bipartite BFS 2-Colouring)
 
-   ```
-   cmake -B build
-   cmake --build build
-   ```
+  <img src="src/assets/act4.png">
 
-9. Enjoy!
+  - **Act 5**: Find the Weak Point (Tarjan Articulation Points & Bridges) & Escape Capacity (Edmonds–Karp Maximum Flow & Min-Cut)
 
-### Visual Studio
+  <img src="src/assets/act5.png">
 
-Using a Visual Studio workspace is the simplest way to get started on windows.
+- **Progression, Stars & Heat**: Acts 2–5 unlock as you complete previous acts; levels award 0–3 stars based on correctness and mistakes.
+- **Background Music & Settings**: Loops `bg.mp3` from startup; includes a Settings screen (`settings.png`) for music on/off, volume slider, and level lock/unlock toggling.
 
-1. Ensure you have the [required components installed](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio#installation).
-2. Follow [GitHub's instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) for how to use their project template feature to create your own project.
-3. If you have already cloned this repo, you can [open the folder](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio0#ide-integration).
-4. If not, you can [clone it directly in Visual Studio](https://learn.microsoft.com/en-us/visualstudio/get-started/tutorial-open-project-from-repo).
+## Setup Instructions
 
-Visual Studio should automatically configure the CMake project, then you can build and run as normal through Visual Studio. See the links above for more details.
+### Prerequisites
+- **Windows 10/11** (uses built-in Windows Media Foundation `mfplat`, `mfreadwrite`, `mfuuid`, `ole32` for `menu.mp4` video playback)
+- **CMake 3.28+**
+- **C++17 compiler** (Visual Studio 2022/2026 MSVC or MinGW-w64)
+- **Git** (CMake `FetchContent` automatically downloads SFML 3.1.0)
 
-## Upgrading SFML
+### Building with Visual Studio
+1. Open the repository folder in **Visual Studio** (`File -> Open -> Folder...`).
+2. Visual Studio automatically configures `CMakeLists.txt` and fetches **SFML 3.1.0**.
+3. Select the `main` startup target and press **F5** (or **Build -> Build All**).
 
-SFML is found via CMake's [FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html) module.
-FetchContent automatically downloads SFML from GitHub and builds it alongside your own code.
-Beyond the convenience of not having to install SFML yourself, this ensures ABI compatibility and simplifies things like specifying static versus shared libraries.
+### Building from Command Line
+```powershell
+cmake -B build
+cmake --build build --config Release
+```
 
-Modifying what version of SFML you want is as easy as changing the `GIT_TAG` argument.
-Currently it uses SFML 3 via the `3.1.0` tag.
+## Run Instructions
 
-## But I want to...
+Run the compiled executable (`main.exe`) from your build output directory (e.g. `out\build\x64-debug\bin\main.exe` or `build\bin\Release\main.exe`).
 
-Modify CMake options by adding them as configuration parameters (with a `-D` flag) or by modifying the contents of CMakeCache.txt and rebuilding.
+### Running the Unit Test Suite
+```powershell
+g++ -std=c++17 -Isrc -Iout\build\x64-debug\_deps\sfml-src\include tests\test_algorithms.cpp src\Graph.cpp src\GraphAlgorithms.cpp src\LevelManager.cpp src\Validator.cpp src\ScoreManager.cpp -o tests\test_runner.exe
+.\tests\test_runner.exe
+```
 
-### Not use GitHub
+## Controls
 
-You can use this project without a GitHub account by [downloading the contents](https://github.com/SFML/cmake-sfml-project/archive/refs/heads/master.zip) of the repository as a ZIP archive and unpacking it locally.
-This approach also avoids using Git entirely if you would prefer to not do that.
+- **Main Menu**: Mouse hover/click or `Up` / `Down` + `Enter` (`CITY MAP`, `SETTINGS`, `EXIT`).
+- **Settings Screen**:
+  - Click **MUSIC** box to toggle background music `ON` / `OFF`.
+  - Click or drag **VOLUME** slider to adjust volume (`0%`–`100%`).
+  - Click **UNLOCK ALL LEVELS** (or press `U`) to toggle unlocking/locking all acts.
+  - Click top-left **Back Arrow** or press `Esc` to return.
+- **City Map**:
+  - Click an unlocked Act (`01`–`05`) to enter.
+  - Press `U` to toggle unlocking all acts or re-locking uncompleted acts.
+  - Click top-left **Back Arrow** or press `Esc` to return to the Main Menu.
+- **Level Screens**:
+  - Click input boxes and type answers; click radio buttons or dropdowns to select options.
+  - Click vertices on the graph where supported (e.g., Level 1.1, 4.2, 5.1).
+  - Use bottom-bar algorithm controls (`RUN`, `STEP`, `RESET`, `BACK TO MAP`, etc.) and click **Submit Answer** to validate.
 
-### Change Compilers
+## Project Structure
 
-See the variety of [`CMAKE_<LANG>_COMPILER`](https://cmake.org/cmake/help/latest/variable/CMAKE_LANG_COMPILER.html) options.
-In particular you'll want to modify `CMAKE_CXX_COMPILER` to point to the C++ compiler you wish to use.
-
-### Change Compiler Optimizations
-
-CMake abstracts away specific optimizer flags through the [`CMAKE_BUILD_TYPE`](https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html) option.
-By default this project recommends `Release` builds which enable optimizations.
-Other build types include `Debug` builds which enable debug symbols but disable optimizations.
-If you're using a multi-configuration generator (as is often the case on Windows), you can modify the [`CMAKE_CONFIGURATION_TYPES`](https://cmake.org/cmake/help/latest/variable/CMAKE_CONFIGURATION_TYPES.html#variable:CMAKE_CONFIGURATION_TYPES) option.
-
-### Change Generators
-
-While CMake will attempt to pick a suitable default generator, some systems offer a number of generators to choose from.
-Ubuntu, for example, offers Makefiles and Ninja as two potential options.
-For a list of generators, click [here](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html).
-To modify the generator you're using you must reconfigure your project providing a `-G` flag with a value corresponding to the generator you want.
-You can't simply modify an entry in the CMakeCache.txt file unlike the above options.
-Then you may rebuild your project with this new generator.
-
-## More Reading
-
-Here are some useful resources if you want to learn more about CMake:
-
-- [Official CMake Tutorial](https://cmake.org/cmake/help/latest/guide/tutorial/)
-- [How to Use CMake Without the Agonizing Pain - Part 1](https://alexreinking.com/blog/how-to-use-cmake-without-the-agonizing-pain-part-1.html)
-- [How to Use CMake Without the Agonizing Pain - Part 2](https://alexreinking.com/blog/how-to-use-cmake-without-the-agonizing-pain-part-2.html)
-- [Better CMake YouTube series by Jefferon Amstutz](https://www.youtube.com/playlist?list=PL8i3OhJb4FNV10aIZ8oF0AA46HgA2ed8g)
-
-## License
-
-The source code is dual licensed under Public Domain and MIT -- choose whichever you prefer.
+```text
+The-Escape-Network/
+├── CMakeLists.txt              # CMake build configuration (SFML 3.1.0 + Media Foundation)
+├── README.md                   # Setup, run, controls, and structure documentation
+├── tests/
+│   └── test_algorithms.cpp     # Automated Section 7 & 7.1 unit test suite
+└── src/
+    ├── main.cpp                # Entry point (calls runMenu)
+    ├── menu.cpp                # Main menu, Media Foundation intro video, bg.mp3 & Settings
+    ├── Map.cpp                 # City map, act progression, star HUD, and U toggle
+    ├── GameCore.hpp            # Shared structs, data structures, and module declarations
+    ├── Graph.cpp               # Graph model & custom IntArray/IntQueue/IntStack/MinHeap/UnionFind
+    ├── GraphAlgorithms.cpp     # Pure implementations of all 10 required graph algorithms
+    ├── LevelManager.cpp        # 10 predefined campaign graphs & adjacency representations
+    ├── Validator.cpp           # Independent answer & invariant validation
+    ├── ScoreManager.cpp        # Heat/mistakes budget, star awards, and act unlocking
+    ├── Renderer.cpp            # Graph renderer, StatePanel, rounded UI highlights, stars
+    ├── Act1.cpp .. Act5.cpp    # Act hubs, level controllers, and pass/fail screens
+    └── assets/                 # Images, menu.mp4, and bg.mp3
+```

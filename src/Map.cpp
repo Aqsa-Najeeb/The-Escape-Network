@@ -4,9 +4,9 @@ using namespace std;
 using namespace sf;
 
 static const char* MAP_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\map.png";
+    "src/assets/map.png";
 static const char* FONT_PATH =
-    "C:\\Windows\\Fonts\\segoeui.ttf";
+    "src/assets/fonts/segoeui.ttf";
 
 void runMap(RenderWindow& window, ScoreManager& score)
 {

@@ -4,15 +4,15 @@ using namespace std;
 using namespace sf;
 
 static const char* ACT2_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\act2.png";
+    "src/assets/act2.png";
 static const char* L21_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\2_1.png";
+    "src/assets/2_1.png";
 static const char* L22_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\2_2.png";
+    "src/assets/2_2.png";
 static const char* PASS2_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\pass2.png";
+    "src/assets/pass2.png";
 static const char* FAIL2_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\fail2.png";
+    "src/assets/fail2.png";
 
 struct Act2L1State
 {

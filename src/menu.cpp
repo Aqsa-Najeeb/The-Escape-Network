@@ -16,15 +16,15 @@ using namespace std;
 using namespace sf;
 
 static const wchar_t* MENU_VIDEO_PATH =
-    L"C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\menu.mp4";
+    L"src\\assets\\menu.mp4";
 static const char* MENU_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\menu.png";
+    "src/assets/menu.png";
 static const char* SETTINGS_IMAGE_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\settings.png";
+    "src/assets/settings.png";
 static const char* BG_MUSIC_PATH =
-    "C:\\Users\\jensc\\repos\\escape-network\\The-Escape-Network\\src\\assets\\bg.mp3";
+    "src/assets/bg.mp3";
 static const char* MENU_FONT_PATH =
-    "C:\\Windows\\Fonts\\segoeui.ttf";
+    "src/assets/fonts/segoeui.ttf";
 
 static const unsigned int MENU_WINDOW_WIDTH = 1920u;
 static const unsigned int MENU_WINDOW_HEIGHT = 1080u;
